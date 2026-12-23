@@ -1,0 +1,11 @@
+.env
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.venv/
+build/
+
+# Yours. In a private copy that runs on GitHub, delete the following three lines and commit the files.
+/morgenbrief.toml
+/texts/
+/data/

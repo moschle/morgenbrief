@@ -1,0 +1,39 @@
+# Sends your letter every morning. Only for your own PRIVATE copy: it commits your reading
+# position to data/, and your morgenbrief.toml and texts live in the repository.
+# Turn it on with the repository variable MORGENBRIEF = on (Settings > Secrets and variables > Actions).
+name: Letter
+on:
+  schedule:
+    - cron: "17 4 * * *"       # UTC; GitHub is often some minutes late
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: letter
+jobs:
+  letter:
+    if: vars.MORGENBRIEF == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Stop if this copy is public
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - run: morgenbrief
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          CALENDAR_PRIVATE: ${{ secrets.CALENDAR_PRIVATE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Remember the reading position
+        run: |
+          test -f data/state.json || exit 0
+          git add -f data/state.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Reading position"
+          git push

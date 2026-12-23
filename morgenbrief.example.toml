@@ -1,0 +1,80 @@
+# Copy to morgenbrief.toml and keep what you want. Secrets do not belong here but in .env.
+# Delete a table and its section disappears from the letter.
+
+language = "en"                       # "en" or "de": the language of the letter and of the glosses
+timezone = "Europe/Berlin"
+# sections = ["weather", "today", "outlook", "news", "reading", "music"]   # another order, or fewer
+
+[weather]
+place = "Berlin"
+latitude = 52.52
+longitude = 13.40
+
+[calendar]
+days = 3                              # today and the two days after
+
+[[calendar.sources]]                  # any calendar with an iCal address (Google: "secret address in iCal format")
+name = "Private"
+url_env = "CALENDAR_PRIVATE"          # the variable in .env that holds the address
+
+# [[calendar.sources]]                # iCloud, Nextcloud, Fastmail and other CalDAV servers
+# name = "iCloud"
+# type = "caldav"
+# url = "https://caldav.icloud.com"
+# user_env = "ICLOUD_USER"
+# password_env = "ICLOUD_PASSWORD"    # an app-specific password, not the one of your account
+# calendars = ["Home", "Work"]        # left out: all of them
+# others = true                       # someone else's calendar, listed separately
+
+[today]                               # fixed lines, every day or on certain weekdays
+every_day = ["Anki"]
+sunday = ["Plan the week"]
+
+[[news]]
+name = "Tagesschau"
+url = "https://www.tagesschau.de/index~rss2.xml"
+language = "de"
+count = 4
+summaries = false                     # true adds the summary from the feed
+
+[[reading]]                           # a book in a foreign language, a passage a day
+title = "German"
+folder = "examples/texts/german"      # .txt or .md files, read in the order of their names
+language = "de"                       # the language of the text
+level = "B1"                          # what is above this level gets a gloss (needs Claude)
+words = [120, 200]                    # length of a passage: at least, at most
+cards = "words"                       # new words as an Anki package
+deck = "German"
+# known = "texts/known.txt"           # words you know: one per line, or Anki's plain text export
+# weekdays = ["monday", "wednesday"]  # left out: every day
+
+# [[reading]]                         # a non-fiction book, with cards about its content
+# title = "Reading"
+# folder = "texts/research"
+# language = "en"
+# words = [800, 1500]
+# cards = "knowledge"
+# card_count = 6
+
+# [[reading]]                         # no book: Claude writes a practice text on one of these topics
+# title = "Persian"
+# language = "fa"
+# level = "A2"
+# words = [80, 120]
+# topics = ["At the market", "A journey that went differently", "The neighbours"]
+# cards = "words"
+
+# [music]                             # one album a day from your own library
+# library = "library.txt"             # Music/iTunes: File > Library > Export Playlist, or a CSV
+
+[claude]
+model = "claude-sonnet-5-6"
+effort = "low"
+
+[mail]
+host = "smtp.example.org"
+port = 465                            # 465 (TLS) or 587 (STARTTLS)
+user_env = "SMTP_USER"
+password_env = "SMTP_PASSWORD"
+to = "you@example.org"                # or leave out and set MORGENBRIEF_TO
+# kindle = "you_123@kindle.com"       # the ePub goes there; allow the sender in your Amazon settings
